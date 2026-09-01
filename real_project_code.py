@@ -216,6 +216,7 @@ def recognize():
 
 last_recognition = 0
 recognized_name = "Unknown"
+pygame.mixer.init()
 
 try:
     while True:
@@ -239,11 +240,8 @@ try:
         if current_time - last_recognition > 0.5:
             recognized_name = recognize()
             if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry"):      
-                pygame.mixer.init()
                 pygame.mixer.music.load("UC San Diego.mp3")
                 pygame.mixer.music.play()
-                while pygame.mixer.music.get_busy():
-                    time.sleep(0.1)
             last_recognition = current_time
 
         if(current_state == 0):
