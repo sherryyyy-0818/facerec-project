@@ -240,7 +240,7 @@ try:
             recognized_name = recognize()
             if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry"):      
                 pygame.mixer.init()
-                pygame.mixer.music.load("UC San Diego.m4a")
+                pygame.mixer.music.load("UC San Diego.mp3")
                 pygame.mixer.music.play()
                 while pygame.mixer.music.get_busy():
                     time.sleep(0.1)
