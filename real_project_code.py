@@ -209,31 +209,7 @@ def recognize():
             name = "Unknown"
         # Face coordinates
         top, right, bottom, left = face_location
-        # Draw rectangle
-        cv2.rectangle(
-            frame,
-            (left, top),
-            (right, bottom),
-            (0, 255, 0),
-            2
-        )
-        # Display name
-        cv2.putText(
-            frame,
-            name,
-            (left, top - 10),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.8,
-            (0, 255, 0),
-            2
-        )
-    # Show camera
-    cv2.imshow(
-        "Face Recognition",
-        frame
-    )
-    # Give OpenCV time to display the frame
-    cv2.waitKey(1)
+  
     return name
 
 last_recognition = 0
@@ -301,7 +277,6 @@ finally:
     print("end")
     camera.stop()
     camera.close()
-    cv2.destroyAllWindows()
     # Clean up the resources
     GPIO.cleanup()
 
