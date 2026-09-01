@@ -238,7 +238,7 @@ try:
         # Face recognition every 0.5 seconds
         if current_time - last_recognition > 0.5:
             recognized_name = recognize()
-            if (recognnized_name.lower() != "isabella" and recognized_name.lower() != "sherry"):      
+            if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry"):      
                 pygame.mixer.init()
                 pygame.mixer.music.load("UC San Diego.m4a")
                 pygame.mixer.music.play()
