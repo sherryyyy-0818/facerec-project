@@ -173,45 +173,48 @@ camera.start()
 time.sleep(2)
 
 def recognize():
-    # Get image from camera
     frame = camera.capture_array()
-    # RGB888 is already in the correct format
-    # for face_recognition
-    rgb_frame = frame
+
+    # Convert camera image to RGB for face_recognition
+    rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
     # Find faces
-    face_locations = face_recognition.face_locations(
-        rgb_frame
-    )
+    face_locations = face_recognition.face_locations(rgb_frame, model="hog")
+
+    print("Faces found:", len(face_locations))
+
+    if len(face_locations) == 0:
+        return "No face"
+
     # Create face encodings
     face_encodings = face_recognition.face_encodings(
         rgb_frame,
         face_locations
     )
+
+    if len(known_faces) == 0:
+        print("NO KNOWN FACES LOADED")
+        return "Unknown"
+
     name = "Unknown"
-    # Recognize each face
-    for face_location, face_encoding in zip(
-        face_locations,
-        face_encodings
-    ):
-        # Make sure we have known faces
-        if len(known_faces) == 0:
-            print("No known faces loaded")
-            return "Unknown"
-        # Compare to known faces
+
+    for face_encoding in face_encodings:
+
         face_distances = face_recognition.face_distance(
             known_faces,
             face_encoding
         )
-        # Find closest known face
+
         best_match = face_distances.argmin()
-        # Check whether match is close enough
-        if face_distances[best_match] < 0.5:
+
+        print("Closest:", known_names[best_match])
+        print("Distance:", face_distances[best_match])
+
+        if face_distances[best_match] < 0.6:
             name = known_names[best_match]
         else:
             name = "Unknown"
-        # Face coordinates
-        top, right, bottom, left = face_location
-  
+
     return name
 
 last_recognition = 0
@@ -242,7 +245,7 @@ try:
             recognized_name = recognize()
             print(recognized_name)
             if (recognized_name != last_name):  
-                if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "unknown"):      
+                if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "no face"):      
                     pygame.mixer.music.load("UC San Diego.mp3")
                     pygame.mixer.music.play()
                 last_name = recognized_name
@@ -287,6 +290,8 @@ finally:
     print("end")
     camera.stop()
     camera.close()
+    cv2.destroyAllWindows()
     # Clean up the resources
     GPIO.cleanup()
+
 
