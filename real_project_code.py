@@ -241,11 +241,12 @@ try:
         if current_time - last_recognition > 0.5:
             recognized_name = recognize()
             print(recognized_name)
-         if (recognized_name != last_name):  
-            if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "unknown"):      
-                   pygame.mixer.music.load("UC San Diego.mp3")
-                   pygame.mixer.music.play()
-         last_recognition = current_time
+            if (recognized_name != last_name):  
+                if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "unknown"):      
+                    pygame.mixer.music.load("UC San Diego.mp3")
+                    pygame.mixer.music.play()
+                last_name = recognized_name
+            last_recognition = current_time
 
         if(current_state == 0):
             stop()
