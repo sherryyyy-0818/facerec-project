@@ -216,6 +216,7 @@ def recognize():
 
 last_recognition = 0
 recognized_name = "Unknown"
+last_name = "Unknown"
 pygame.mixer.init()
 
 try:
@@ -239,10 +240,12 @@ try:
         # Face recognition every 0.5 seconds
         if current_time - last_recognition > 0.5:
             recognized_name = recognize()
-            if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry"):      
-                pygame.mixer.music.load("UC San Diego.mp3")
-                pygame.mixer.music.play()
-            last_recognition = current_time
+            print(recognized_name)
+         if (recognized_name != last_name):  
+            if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "unknown"):      
+                   pygame.mixer.music.load("UC San Diego.mp3")
+                   pygame.mixer.music.play()
+         last_recognition = current_time
 
         if(current_state == 0):
             stop()
