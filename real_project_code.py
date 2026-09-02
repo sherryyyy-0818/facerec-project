@@ -5,6 +5,7 @@
 # General libraries
 import time
 import pygame
+import pickle
 
 #Camera Libraries
 from picamera2 import Picamera2
@@ -114,52 +115,37 @@ next_state = 0
 
 #Camera set up
 
-#Load known faces
-known_faces = []
-known_names = []
+CACHE_FILE = os.path.join(BASE_DIR, "encodings_cache.pkl")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FACES_DIR = os.path.join(BASE_DIR, "faces")
-
-# Go through each person's folder
-for person_name in os.listdir(FACES_DIR):
-    person_folder = os.path.join(
-        FACES_DIR,
-        person_name
-    )
-    # Make sure it is a folder
-    if not os.path.isdir(person_folder):
-        continue
-    # Go through every photo
-    for filename in os.listdir(person_folder):
-        image_path = os.path.join(
-            person_folder,
-            filename
-        )
-        # Load the photo
-        image = face_recognition.load_image_file(
-            image_path
-        )
-        # Find the face
-        encodings = face_recognition.face_encodings(
-            image
-        )
-        # Make sure a face was found
-        if len(encodings) > 0:
-            encoding = encodings[0]
-            known_faces.append(encoding)
-            known_names.append(person_name)
-            print(
-                "Loaded:",
-                person_name,
-                filename
-            )
-        else:
-            print(
-                "No face found:",
-                image_path
-            )
-
+if os.path.exists(CACHE_FILE):
+    # 缓存文件存在，直接读，非常快
+    print("发现缓存，直接加载...")
+    with open(CACHE_FILE, "rb") as f:
+        known_faces, known_names = pickle.load(f)
+else:
+    # 没有缓存，第一次运行，正常走原来的流程
+    print("没有缓存，正在读取照片并计算(会慢一些)...")
+    known_faces = []
+    known_names = []
+    for person_name in os.listdir(FACES_DIR):
+        person_folder = os.path.join(FACES_DIR, person_name)
+        if not os.path.isdir(person_folder):
+            continue
+        for filename in os.listdir(person_folder):
+            image_path = os.path.join(person_folder, filename)
+            image = face_recognition.load_image_file(image_path)
+            encodings = face_recognition.face_encodings(image)
+            if len(encodings) > 0:
+                known_faces.append(encodings[0])
+                known_names.append(person_name)
+                print("Loaded:", person_name, filename)
+            else:
+                print("No face found:", image_path)
+    # 存缓存，供下次直接用
+    with open(CACHE_FILE, "wb") as f:
+        pickle.dump((known_faces, known_names), f)
+    print("已保存缓存文件")
+ 
 camera = Picamera2()
 
 config = camera.create_video_configuration(
