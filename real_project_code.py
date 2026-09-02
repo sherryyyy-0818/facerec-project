@@ -6,7 +6,8 @@
 import time
 import pygame
 import pickle
-
+import threading
+import select
 #Camera Libraries
 from picamera2 import Picamera2
 import cv2
@@ -161,9 +162,7 @@ camera.start()
 
 time.sleep(2)
 
-def recognize():
-    frame = camera.capture_array()
-
+def recognize(frame):
     # Convert camera image to RGB for face_recognition
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
@@ -199,7 +198,7 @@ def recognize():
         print("Closest:", known_names[best_match])
         print("Distance:", face_distances[best_match])
 
-        if face_distances[best_match] < 0.6:
+        if face_distances[best_match] < 0.45:
             name = known_names[best_match]
         else:
             name = "Unknown"
@@ -211,9 +210,38 @@ recognized_name = "Unknown"
 last_name = "Unknown"
 pygame.mixer.init()
 pygame.mixer.music.load("UC San Diego.mp3")
+recognition_lock = threading.Lock()
+#Function so controller doesn't lag
+def recognition_thread():
+    global recognized_name
+
+    while True:
+        frame = camera.capture_array()
+
+        name = recognize(frame)
+
+        with recognition_lock:
+            recognized_name = name
+
+        time.sleep(0.5)
+
+
+# Start face recognition in a separate thread
+recognition_worker = threading.Thread(
+    target=recognition_thread,
+    daemon=True
+)
+
+recognition_worker.start()
 
 try:
     while True:
+        frame = camera.capture_array()
+        cv2.imshow("Camera",frame)
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord('q'):
+            break
+        
         current_state = next_state
         newbutton = False
         newstick  = False
@@ -231,15 +259,29 @@ try:
         
         current_time = time.time()
         # Face recognition every 0.5 seconds
-        if current_time - last_recognition > 0.5:
-            recognized_name = recognize()
-            print(recognized_name)
-            if (recognized_name != last_name):  
-                if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "no face"):     
-                    pygame.mixer.music.play()
-                last_name = recognized_name
-            last_recognition = current_time
+#         if current_time - last_recognition > 0.5:
+#             recognized_name = recognize()
+#             print(recognized_name)
+#             if (recognized_name != last_name):  
+#                 if (recognized_name.lower() != "isabella" and recognized_name.lower() != "sherry" and recognized_name.lower() != "no face"):     
+#                     pygame.mixer.music.play()
+#                 last_name = recognized_name
+#             last_recognition = current_time
+        with recognition_lock:
+            current_name = recognized_name
 
+        if current_name != last_name:
+
+            print(current_name)
+
+            if (current_name.lower() != "isabella" and
+                current_name.lower() != "sherry" and
+                current_name.lower() != "no face"):
+
+                pygame.mixer.music.play()
+
+            last_name = current_name
+        
         if(current_state == 0):
             stop()
             next_state = 1
@@ -282,5 +324,3 @@ finally:
     cv2.destroyAllWindows()
     # Clean up the resources
     GPIO.cleanup()
-
-
