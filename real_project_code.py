@@ -115,7 +115,10 @@ next_state = 0
 
 #Camera set up
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FACES_DIR = os.path.join(BASE_DIR, "faces")
 CACHE_FILE = os.path.join(BASE_DIR, "encodings_cache.pkl")
+
 
 if os.path.exists(CACHE_FILE):
     # 缓存文件存在，直接读，非常快
